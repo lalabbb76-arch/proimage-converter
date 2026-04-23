@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>청소생각 Pro Bulk Converter</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="jszip.min.js"></script>
+    <script src="FileSaver.min.js"></script>
+    <script src="pdf.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;700;800&display=swap');
+        body { font-family: 'Pretendard', sans-serif; background-color: #f3f4f6; color: #111827; transition: all 0.3s; }
+        
+        #btn-blog-visit { background-color: #0d9488 !important; color: #ffffff !important; border: none !important; }
+        #btn-blog-visit * { color: #ffffff !important; }
+
+        input[type="text"], input[type="number"], textarea, select, input[type="file"] { 
+            color: #111827 !important; background-color: #ffffff !important; border: 1px solid #d1d5db !important; outline: none;
+        }
+        input::placeholder, textarea::placeholder { color: #9ca3af !important; }
+        .item-name { color: #111827 !important; } 
+
+        body.dark-mode { background-color: #111827; color: #f9fafb; }
+        body.dark-mode .bg-white { background-color: #1f2937 !important; border-color: #374151 !important; }
+        body.dark-mode .bg-gray-50, body.dark-mode .bg-indigo-50, body.dark-mode .bg-green-50 { background-color: #111827 !important; border-color: #374151 !important; }
+        body.dark-mode .text-gray-700, body.dark-mode .text-gray-800, body.dark-mode .text-indigo-900, body.dark-mode .text-green-800 { color: #f9fafb !important; }
+        body.dark-mode .text-gray-500 { color: #9ca3af !important; }
+        body.dark-mode input[type="text"], body.dark-mode input[type="number"], body.dark-mode textarea, body.dark-mode select, body.dark-mode input[type="file"] { 
+            color: #f9fafb !important; background-color: #374151 !important; border-color: #4b5563 !important;
+        }
+        body.dark-mode .item-name { color: #f9fafb !important; }
+
+        .panel { background-color: #ffffff; border-radius: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 10px; }
+        .animate-fade-in { animation: fadeIn 0.3s forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); box-shadow: 0 10px 15px -3px rgba(16,185,129,0.4); } }
+        .animate-heartbeat { animation: heartbeat 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+    <div class="bg-gray-900 text-white p-5 shadow-lg mb-6 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-xl shadow-lg"><i class="fa-solid fa-wand-magic-sparkles text-xl text-white"></i></div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white t-title">청소생각 Pro Converter</h1>
+                    <p class="text-blue-200 text-[10px] font-bold text-white t-subtitle">SMART IMAGE PROCESSOR</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 flex items-center gap-1.5 shadow-inner">
+                    <span class="text-[10px] text-gray-400 t-stats-label">오늘의 성과:</span>
+                    <span id="today-count" class="text-sm font-extrabold text-yellow-400 mr-1">0</span>
+                    <button id="btn-reset-stats" title="성과 초기화" class="text-gray-500 hover:text-red-400 transition-colors outline-none px-1">
+                        <i class="fa-solid fa-rotate-right text-[10px]"></i>
+                    </button>
+                    <div class="w-px h-3 bg-gray-600 mx-0.5"></div>
+                    <button id="btn-sound-toggle" title="소리 켜기/끄기" class="text-yellow-400 hover:text-yellow-300 transition-colors outline-none px-1">
+                        <i class="fa-solid fa-volume-high text-[10px]"></i>
+                    </button>
+                </div>
+                <select id="lang-select" class="bg-gray-800 text-white border border-gray-600 text-xs rounded-lg p-2 font-bold cursor-pointer outline-none">
+                    <option value="ko">🇰🇷 한국어</option><option value="en">🇺🇸 English</option>
+                    <option value="ja">🇯🇵 日本語</option><option value="zh">🇨🇳 中文</option>
+                    <option value="es">🇪🇸 Español</option><option value="ar">🇸🇦 العربية</option>
+                    <option value="ru">🇷🇺 Русский</option><option value="fr">🇫🇷 Français</option>
+                    <option value="pt">🇵🇹 Português</option><option value="hi">🇮🇳 हिन्दी</option>
+                    <option value="vi">🇻🇳 Tiếng Việt</option>
+                </select>
+                <a href="https://www.buymeacoffee.com/myhealing" target="_blank" class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 px-4 py-2 rounded-lg font-extrabold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-105">
+                    <i class="fa-solid fa-mug-hot"></i> <span class="t-coffee">밤샘개발자 커피수혈</span>
+                </a>
+                <button id="btn-theme" class="p-2 hover:bg-gray-700 rounded-lg text-yellow-400"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 px-4">
+        <div class="lg:col-span-4 space-y-5">
+            <div class="panel bg-green-50 p-4 border-green-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-hands-bubbles text-2xl text-green-600"></i>
+                    <div>
+                        <h3 class="font-extrabold text-green-900 text-sm t-banner-title">청소생각</h3>
+                        <p class="text-[10px] font-bold text-green-700 leading-tight t-banner-desc">에어컨은 냄새제거가 아니라,<br>공기관리입니다.</p>
+                    </div>
+                </div>
+                <a href="https://m.blog.naver.com/PostList.naver?blogId=cleanthinking&tab=1" target="_blank" id="btn-blog-visit" class="px-3 py-2 rounded-lg text-xs font-extrabold animate-heartbeat shadow-md flex items-center gap-1">
+                    <i class="fa-solid fa-link text-white"></i> <span class="text-white hidden sm:inline">Visit</span>
+                </a>
+            </div>
+
+            <div id="drop-zone" class="panel p-6 text-center border-dashed border-2 border-gray-300 hover:border-indigo-400 transition-all cursor-pointer bg-white">
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-500 mb-2"></i>
+                <h3 class="text-sm font-bold text-gray-700 t-drop-title">여기에 파일 드래그</h3>
+                <div class="flex gap-2 mt-4">
+                    <button id="btn-file-select" class="w-full bg-gray-100 border border-gray-200 py-2 rounded-lg text-xs font-bold text-gray-800 hover:bg-gray-200 transition"><i class="fa-solid fa-file-image mr-1 text-indigo-500"></i><span class="t-btn-file">파일 선택</span></button>
+                </div>
+                <input type="file" id="file-input" multiple class="hidden">
+            </div>
+
+            <div class="panel bg-indigo-50 border-indigo-200 overflow-hidden">
+                <div class="p-4 border-b border-indigo-100 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-sparkles text-indigo-600"></i>
+                    <h3 class="font-extrabold text-sm text-indigo-900 t-editor-main">스마트 사진 편집 (지우기/자르기/로고)</h3>
+                </div>
+                <div class="p-4 bg-white">
+                    <button id="btn-open-editor" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-crop-simple text-white"></i> <span id="editor-status-text" class="t-btn-open-editor text-white">편집기 열기 및 설정</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel p-4">
+                <div class="flex gap-1 bg-gray-100 p-1 rounded-lg mb-3">
+                    <button class="tab-btn flex-1 py-1.5 text-xs font-bold bg-white shadow text-indigo-600 rounded-md t-tab-auto" data-target="auto">자동 번호</button>
+                    <button class="tab-btn flex-1 py-1.5 text-xs font-bold text-gray-500 rounded-md t-tab-manual" data-target="manual">엑셀 복붙</button>
+                    <button class="tab-btn flex-1 py-1.5 text-xs font-bold text-gray-500 rounded-md t-tab-replace" data-target="replace">단어 교체</button>
+                </div>
+                <div class="px-1">
+                    <div id="panel-auto" class="tab-content space-y-2 animate-fade-in">
+                        <div class="flex gap-2">
+                            <input type="text" id="auto-prefix" placeholder="접두어 (예: 챕터4_)" class="flex-1 p-2.5 rounded-lg text-sm font-bold border border-gray-300">
+                            <input type="number" id="auto-start" value="1" min="0" title="시작 번호" class="w-20 p-2.5 rounded-lg text-center text-sm font-bold border border-gray-300">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="auto-suffix" placeholder="뒤에 붙일 단어 (선택사항)" class="flex-1 p-2.5 rounded-lg text-sm font-bold border border-gray-300">
+                            <input type="number" id="auto-padding" value="3" min="1" max="5" title="숫자 자릿수 (예: 3이면 001)" class="w-20 p-2.5 rounded-lg text-center text-sm font-bold border border-gray-300">
+                        </div>
+                        <button id="btn-apply-auto" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 rounded-lg text-sm transition t-btn-apply-auto">번호 일괄 적용</button>
+                    </div>
+
+                    <div id="panel-manual" class="tab-content hidden space-y-2 animate-fade-in">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[11px] font-bold text-gray-500">엑셀/메모장에서 복사 후 붙여넣기</span>
+                            <label class="flex items-center gap-1 cursor-pointer text-[11px] text-indigo-600 font-bold">
+                                <input type="checkbox" id="chk-strip-ext" checked class="rounded text-indigo-600"> 확장자 자동 제거
+                            </label>
+                        </div>
+                        <textarea id="bulk-names" placeholder="..." class="w-full h-24 p-2.5 rounded-lg resize-none text-sm border border-gray-300"></textarea>
+                        <button id="btn-apply-manual" class="w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2.5 rounded-lg text-sm transition t-btn-apply-manual">순서대로 덮어쓰기</button>
+                    </div>
+
+                    <div id="panel-replace" class="tab-content hidden space-y-2 animate-fade-in">
+                        <div class="flex gap-2"><input type="text" id="replace-find" placeholder="찾을 단어 (기존 이름에서)" class="flex-1 p-2.5 rounded-lg text-sm border border-gray-300"></div>
+                        <div class="flex gap-2"><input type="text" id="replace-with" placeholder="바꿀 단어 (비워두면 삭제됨)" class="flex-1 p-2.5 rounded-lg text-sm border border-gray-300"></div>
+                        <label class="flex items-center gap-2 cursor-pointer p-1">
+                            <input type="checkbox" id="chk-regex" class="rounded text-indigo-600">
+                            <span class="text-xs font-bold text-gray-600">고급 정규식(Regex) 사용</span>
+                        </label>
+                        <button id="btn-apply-replace" class="w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold py-2.5 rounded-lg text-sm transition t-btn-apply-replace">단어 교체 실행</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel p-4 space-y-3">
+                <h3 class="font-bold text-xs text-gray-500 uppercase mb-2 t-opt-title">저장 및 변환 옵션</h3>
+                <div class="space-y-1.5 bg-gray-50 p-3 rounded-xl border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+                    <span class="text-[11px] font-bold text-gray-500 block mb-2 t-opt-format-title">저장 포맷 선택 (1개 필수)</span>
+                    <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-1.5 rounded transition">
+                        <input type="radio" name="save-format" value="png" checked class="text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-sm font-bold text-gray-800 dark:text-gray-200 flex-1">PNG <span class="text-[10px] text-indigo-500 font-normal ml-1 t-opt-format-png">(영상 편집용 / 최고 화질 / 투명 배경)</span></span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-1.5 rounded transition">
+                        <input type="radio" name="save-format" value="jpeg" class="text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-sm font-bold text-gray-800 dark:text-gray-200 flex-1">JPEG <span class="text-[10px] text-gray-400 font-normal ml-1 t-opt-format-jpeg">(표준 화질 / 오류 없음)</span></span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 p-1.5 rounded transition">
+                        <input type="radio" name="save-format" value="webp" class="text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-sm font-bold text-gray-800 dark:text-gray-200 flex-1">WebP <span class="text-[10px] text-gray-400 font-normal ml-1 t-opt-format-webp">(웹·블로그 업로드용 / 용량 최소화)</span></span>
+                    </label>
+                </div>
+                <label class="flex justify-between p-2.5 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition border border-gray-100 dark:border-gray-700">
+                    <span class="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2"><i class="fa-solid fa-file-zipper text-blue-500"></i><span class="t-opt-zip">ZIP 압축 저장</span></span>
+                    <input type="checkbox" id="chk-zip" checked class="w-4 h-4 text-indigo-600 rounded">
+                </label>
+                <label class="flex justify-between p-2.5 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition border border-gray-100 dark:border-gray-700">
+                    <span class="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2"><i class="fa-solid fa-compress text-orange-500"></i><span class="t-opt-resize">가로 1000px 리사이즈</span></span>
+                    <input type="checkbox" id="chk-resize" class="w-4 h-4 text-indigo-600 rounded">
+                </label>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col h-[820px]">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-lg font-extrabold text-gray-900 t-list-title">변환 대기 목록 <span id="task-count" class="text-indigo-600 ml-1">0</span></h2>
+                <button id="btn-clear-all" class="text-xs font-bold text-gray-500 hover:text-red-600 hidden t-btn-clear">목록 비우기</button>
+            </div>
+            <div id="file-list-container" class="panel flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50 custom-scrollbar"></div>
+            <div class="mt-4 relative">
+                <div id="coin-container" class="absolute inset-0 pointer-events-none"></div>
+                <button id="btn-process" disabled class="w-full py-4 rounded-2xl font-extrabold text-xl flex items-center justify-center gap-3 bg-gray-300 text-white cursor-not-allowed shadow-md transition-all z-10 relative">
+                    <i class="fa-solid fa-bolt text-white"></i> <span class="t-btn-process-empty text-white">파일을 추가해주세요</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-message" style="display:none;" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 px-6 py-4 rounded-full shadow-2xl text-white font-bold animate-fade-in z-[600] flex items-center gap-2 bg-gray-800 text-sm">
+        <div id="toast-icon" class="w-6 h-6 rounded-full flex items-center justify-center text-xs"></div>
+        <span id="toast-text" class="text-white"></span>
+    </div>
+
+    <div id="crop-modal" class="fixed inset-0 bg-gray-900 bg-opacity-90 hidden items-center justify-center z-[500] backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-6xl h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+            <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                <h2 class="text-2xl font-extrabold text-gray-900"><i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-2"></i> <span class="t-modal-title">스마트 사진 편집기</span></h2>
+                <button id="btn-close-modal" class="w-10 h-10 rounded-full text-gray-500 hover:bg-gray-200 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="flex flex-1 overflow-hidden flex-col md:flex-row">
+                <div class="w-full md:w-80 border-r border-gray-200 p-6 bg-white flex flex-col gap-5 overflow-y-auto custom-scrollbar z-10">
+                    <p class="text-xs font-bold text-gray-600 -mb-2 t-modal-mode-title">적용할 기능 탭 선택</p>
+                    <div class="flex flex-col gap-2">
+                        <button class="editor-mode-btn bg-white shadow-md text-indigo-700 font-bold py-3.5 rounded-xl border border-indigo-300 text-sm t-modal-mode-none" data-mode="none">효과 적용 안 함</button>
+                        <button class="editor-mode-btn bg-gray-50 text-gray-600 font-bold py-3.5 rounded-xl border border-gray-200 text-sm t-modal-mode-crop" data-mode="crop">1. 전체 테두리 자르기</button>
+                        <button class="editor-mode-btn bg-gray-50 text-gray-600 font-bold py-3.5 rounded-xl border border-gray-200 text-sm t-modal-mode-erase" data-mode="erase">2. 워터마크 지우기</button>
+                        <button class="editor-mode-btn bg-gray-50 text-gray-600 font-bold py-3.5 rounded-xl border border-gray-200 text-sm t-modal-mode-watermark" data-mode="watermark">3. 내 로고 넣기</button>
+                    </div>
+                    <hr class="my-1 border-gray-200">
+                    <div id="modal-settings-crop" class="hidden space-y-3">
+                        <label class="text-sm font-bold text-gray-800 block t-modal-crop-label">절삭 비율 (%)</label>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="modal-crop-slider" min="0" max="30" step="0.5" value="7" class="flex-1 h-2 bg-indigo-300 rounded-lg cursor-pointer">
+                            <input type="number" id="modal-crop-number" min="0" max="30" step="0.5" value="7" class="w-20 p-2 rounded-lg text-center text-sm font-bold border border-gray-300">
+                        </div>
+                    </div>
+                    <div id="modal-settings-erase" class="hidden space-y-4">
+                        <div class="bg-green-50 text-green-900 p-4 rounded-xl border border-green-300 text-xs font-bold leading-relaxed shadow-sm">
+                            <i class="fa-solid fa-mouse-pointer mr-1 text-green-700"></i> <span class="t-modal-erase-desc">지울 부분을 <strong>드래그</strong>하세요.</span>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block t-modal-erase-mosaic">파괴 강도 (모자이크 크기)</label>
+                            <input type="range" id="modal-erase-mosaic-slider" min="5" max="50" value="20" class="w-full h-1.5 bg-green-300 rounded-lg cursor-pointer mt-1">
+                            <div class="text-right text-xs font-extrabold text-green-700" id="modal-erase-mosaic-display">20</div>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block t-modal-erase-blur">스며들기 강도 (블렌딩)</label>
+                            <input type="range" id="modal-erase-blur-slider" min="0" max="30" value="6" class="w-full h-1.5 bg-green-300 rounded-lg cursor-pointer mt-1">
+                            <div class="text-right text-xs font-extrabold text-green-700" id="modal-erase-blur-display">6px</div>
+                        </div>
+                        <button id="btn-reset-erase" class="w-full py-2.5 bg-white border border-gray-400 rounded-lg text-xs font-bold text-gray-800 hover:bg-gray-100 t-modal-erase-reset">영역 다시 지정</button>
+                    </div>
+                    <div id="modal-settings-watermark" class="hidden space-y-4">
+                        <label class="text-xs font-bold text-gray-600 block t-modal-watermark-upload">로고 이미지 (PNG 권장)</label>
+                        <input type="file" id="logo-upload" accept="image/png, image/jpeg, image/webp" class="w-full p-2 border border-gray-300 rounded-lg text-xs bg-white cursor-pointer">
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block t-modal-watermark-size">로고 크기 조절</label>
+                            <input type="range" id="modal-logo-slider" min="5" max="50" value="15" class="w-full h-1.5 bg-indigo-300 rounded-lg cursor-pointer mt-1">
+                            <div class="text-right text-xs font-extrabold text-indigo-700" id="modal-logo-display">15%</div>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block t-modal-watermark-opacity">로고 투명도 (자연스럽게)</label>
+                            <input type="range" id="modal-logo-opacity-slider" min="10" max="100" value="90" class="w-full h-1.5 bg-indigo-300 rounded-lg cursor-pointer mt-1">
+                            <div class="text-right text-xs font-extrabold text-indigo-700" id="modal-logo-opacity-display">90%</div>
+                        </div>
+                    </div>
+                    <div class="mt-auto pt-4">
+                        <button id="btn-apply-modal" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-extrabold shadow-lg text-[15px] t-modal-apply transition">이 설정으로 모두 저장</button>
+                    </div>
+                </div>
+
+                <div class="flex-1 bg-gray-800 relative flex items-center justify-center overflow-hidden">
+                    <div class="absolute top-5 left-5 right-5 flex justify-between z-20 pointer-events-none">
+                        <button id="btn-compare" class="bg-green-600 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow-lg pointer-events-auto flex items-center gap-2">
+                            <i class="fa-solid fa-eye text-white"></i> <span class="t-compare-btn text-white">원본 비교 (누르고 계세요)</span>
+                        </button>
+                        <div class="bg-gray-900 bg-opacity-90 text-white px-2 py-1 rounded-lg border border-gray-700 flex items-center pointer-events-auto shadow-xl">
+                            <button id="btn-zoom-out" class="w-8 h-8 hover:bg-gray-700 rounded-md text-white"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                            <span id="zoom-level-text" class="w-12 text-center text-blue-300 text-sm font-bold">100%</span>
+                            <button id="btn-zoom-in" class="w-8 h-8 hover:bg-gray-700 rounded-md text-white"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                    </div>
+                    <div id="modal-preview-placeholder" class="text-gray-400 text-sm font-bold flex flex-col items-center">
+                        <i class="fa-regular fa-image text-5xl mb-3 opacity-50"></i> <span class="t-modal-placeholder">이미지를 추가해주세요.</span>
+                    </div>
+                    <div class="w-full h-full overflow-auto p-16 flex items-start justify-center custom-scrollbar" id="preview-scroll-container">
+                        <div id="modal-preview-wrapper" class="relative shadow-2xl transition-transform duration-200 origin-top hidden">
+                            <img id="modal-preview-img-original" src="" class="absolute inset-0 block pointer-events-none opacity-0 z-30" style="max-height: 65vh;">
+                            <canvas id="modal-preview-canvas" class="block pointer-events-none" style="max-height: 65vh;"></canvas>
+                            <div id="modal-preview-overlay-crop" class="absolute border-[2px] border-red-500 pointer-events-none hidden transition-all z-40" style="box-shadow: 0 0 0 9999px rgba(0,0,0,0.7);"></div>
+                            <div id="modal-preview-draw-layer" class="absolute inset-0 cursor-crosshair hidden z-50"></div>
+                            <div id="modal-preview-overlay-erase" class="absolute border-[1px] border-dashed border-green-400 bg-transparent hidden pointer-events-none z-40"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

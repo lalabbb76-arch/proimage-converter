@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "청소생각 - Pro 대량 파일 컨버터",
+  "version": "2.0",
+  "description": "오프라인 완벽 지원! 파일 이름 일괄 변경, PDF 분해, 이미지 워터마크 제거 도구",
+  "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com;"
+  }
+}
