@@ -1,0 +1,26 @@
+{
+  "name": "청소생각 - Pro 대량 파일 컨버터",
+  "short_name": "청소변환기",
+  "description": "오프라인 완벽 지원! 파일 이름 일괄 변경, PDF 분해, 이미지 워터마크 제거 도구",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "icon16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "icon48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "icon128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}
